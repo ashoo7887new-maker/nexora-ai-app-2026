@@ -5,17 +5,19 @@ const cors = require("cors");
 const app = express();
 
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: "10mb" }));
 
+// Backend test
 app.get("/", (req, res) => {
-  res.send("NEXORA AI Backend is Running!");
+  res.status(200).send("NEXORA AI Backend is Running!");
 });
 
+// Gemini AI Chat
 app.post("/chat", async (req, res) => {
   try {
-    const message = req.body.message;
+    const message = req.body && req.body.message;
 
-    if (!message) {
+    if (typeof message !== "string" || !message.trim()) {
       return res.status(400).json({
         reply: "Please enter a message."
       });
@@ -25,11 +27,11 @@ app.post("/chat", async (req, res) => {
 
     if (!apiKey) {
       return res.status(500).json({
-        reply: "Gemini API key is missing on the server."
+        reply: "Gemini API key is missing. Check Railway Variables."
       });
     }
 
-    const response = await fetch(
+    const geminiResponse = await fetch(
       "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
       {
         method: "POST",
@@ -40,9 +42,10 @@ app.post("/chat", async (req, res) => {
         body: JSON.stringify({
           contents: [
             {
+              role: "user",
               parts: [
                 {
-                  text: message
+                  text: message.trim()
                 }
               ]
             }
@@ -51,33 +54,46 @@ app.post("/chat", async (req, res) => {
       }
     );
 
-    const data = await response.json();
+    const data = await geminiResponse.json();
 
-    if (!response.ok) {
-      console.error("Gemini Error:", data);
-      return res.status(500).json({
-        reply: "Gemini API error. Please check your API key or quota."
+    if (!geminiResponse.ok) {
+      console.error("Gemini API Error:", data);
+
+      return res.status(502).json({
+        reply: "Gemini could not process your request. Please check API key, model access or quota."
       });
     }
 
-    const reply =
-      data.candidates?.[0]?.content?.parts
-        ?.map(part => part.text || "")
-        .join("") || "No response received.";
+    const reply = (data.candidates || [])
+      .flatMap(candidate =>
+        candidate.content && candidate.content.parts
+          ? candidate.content.parts
+          : []
+      )
+      .map(part => part.text || "")
+      .join("")
+      .trim();
 
-    res.json({ reply });
+    if (!reply) {
+      return res.status(502).json({
+        reply: "Gemini returned an empty response. Please try again."
+      });
+    }
+
+    return res.status(200).json({ reply });
 
   } catch (error) {
-    console.error("Server Error:", error);
+    console.error("Chat Error:", error);
 
-    res.status(500).json({
-      reply: "Something went wrong. Please try again."
+    return res.status(500).json({
+      reply: "Server error. Please try again later."
     });
   }
 });
 
+// Start server
 const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, () => {
-  console.log("NEXORA AI Server Running on " + PORT);
+  console.log("NEXORA AI Server Running on port " + PORT);
 });
