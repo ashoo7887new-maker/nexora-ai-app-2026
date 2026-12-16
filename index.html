@@ -1,0 +1,136 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEXORA AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080d1c;color:white;font-family:Arial}
+header{text-align:center;padding:22px;background:#101a32}
+h1{color:#52c8ff;margin:0}
+header p{color:#aab8d0}
+main{padding:18px}
+input{width:100%;padding:14px;border-radius:10px;border:1px solid #263858;background:#111d35;color:white;font-size:16px;margin:12px 0}
+h2{color:#52c8ff;font-size:20px}
+.categories{display:flex;gap:9px;overflow-x:auto;padding:8px 0}
+.categories button{white-space:nowrap;background:#182844;color:white;border:1px solid #304568;padding:11px;border-radius:20px}
+.categories button.active{background:#087cf0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:#111d35;border:1px solid #263858;border-radius:14px;padding:16px 8px;text-align:center}
+.card span{font-size:28px}
+.card h3{font-size:14px}
+.card button{background:#087cf0;color:white;border:0;padding:9px 15px;border-radius:8px}
+#result{display:none;background:#111d35;padding:18px;margin-top:18px;border-radius:12px}
+footer{text-align:center;color:#8292ae;padding:25px}
+</style>
+</head>
+<body>
+<header>
+<h1>NEXORA AI</h1>
+<p>Your World of Artificial Intelligence</p>
+</header>
+<main>
+<h2>Explore AI Universe</h2>
+<input id="search" placeholder="Search any AI tool..." oninput="render()">
+
+<div class="categories" id="categories"></div>
+
+<h2 id="heading">All AI Tools</h2>
+<div class="grid" id="tools"></div>
+
+<div id="result">
+<h3 id="toolName"></h3>
+<p>This tool is under development.</p>
+<button onclick="closeTool()">Back to Tools</button>
+</div>
+</main>
+<footer>NEXORA AI © 2026</footer>
+
+<script>
+const data=[
+["💬","AI Chat","Chat"],
+["🧠","Smart AI","Chat"],
+["₿","Crypto AI","Trading"],
+["📈","Forex AI","Trading"],
+["📊","Stock AI","Trading"],
+["🎨","Image AI","Creative"],
+["🎬","Video AI","Creative"],
+["🎙️","Voice AI","Creative"],
+["🎵","Music AI","Creative"],
+["✍️","Writing AI","Writing"],
+["📝","Essay AI","Writing"],
+["📄","PDF AI","Productivity"],
+["📋","Resume AI","Productivity"],
+["🌐","Translation AI","Productivity"],
+["💻","Coding AI","Development"],
+["🐞","Bug Fix AI","Development"],
+["📚","Study AI","Education"],
+["➗","Math AI","Education"],
+["🔬","Science AI","Education"],
+["📧","Email AI","Business"],
+["📢","Marketing AI","Business"],
+["🔍","Research AI","Business"],
+["🗣️","Language AI","Education"],
+["📅","Planning AI","Productivity"]
+];
+
+const cats=[
+"All","Chat","Trading","Creative",
+"Writing","Productivity","Development",
+"Education","Business"
+];
+
+let selected="All";
+
+const categoryBox=document.getElementById("categories");
+
+cats.forEach(cat=>{
+let b=document.createElement("button");
+b.textContent=cat;
+if(cat==="All")b.classList.add("active");
+b.onclick=()=>{
+selected=cat;
+document.querySelectorAll(".categories button").forEach(x=>x.classList.remove("active"));
+b.classList.add("active");
+render();
+};
+categoryBox.appendChild(b);
+});
+
+function render(){
+let q=document.getElementById("search").value.toLowerCase();
+let filtered=data.filter(t=>
+(selected==="All"||t[2]===selected)&&
+t[1].toLowerCase().includes(q)
+);
+
+document.getElementById("heading").textContent=selected==="All"?"All AI Tools":selected+" Tools";
+
+let grid=document.getElementById("tools");
+grid.innerHTML="";
+
+filtered.forEach(t=>{
+let d=document.createElement("div");
+d.className="card";
+d.innerHTML=`<span>${t[0]}</span><h3>${t[1]}</h3>`;
+let b=document.createElement("button");
+b.textContent="Open";
+b.onclick=()=>openTool(t[1]);
+d.appendChild(b);
+grid.appendChild(d);
+});
+}
+
+function openTool(name){
+document.getElementById("toolName").textContent=name;
+document.getElementById("result").style.display="block";
+}
+function closeTool(){
+document.getElementById("result").style.display="none";
+}
+render();
+</script>
+</body>
+</html>
